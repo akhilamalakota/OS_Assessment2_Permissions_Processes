@@ -1,0 +1,152 @@
+============================================================
+OPERATING SYSTEMS - DAY 2 DAY ASSESSMENT 2
+AM25417403 - Operating Systems
+File Permissions, Process Commands and Shell Scripting
+============================================================
+
+---------------------- TASK 1 ------------------------------
+>>> umask (current mask)
+0022
+
+>>> ls -l (initial permissions)
+total 4
+-rw-r--r-- 1 akhil akhil 57 Dec 27 16:34 demo.sh
+drwxr-xr-x 2 akhil akhil 40 Dec 27 16:34 demo_dir
+-rw-r--r-- 1 akhil akhil  0 Dec 27 16:34 notes.txt
+-rw-r--r-- 1 akhil akhil  0 Dec 27 16:34 secret.txt
+
+>>> chmod symbolic: chmod 664 then chmod u+x,g-w,o-r demo.sh
+-rwxr----- 1 akhil akhil 57 Dec 27 16:34 demo.sh
+Running ./demo.sh after u+x:
+demo.sh executed successfully
+
+>>> chmod octal: chmod 755 demo.sh
+-rwxr-xr-x 1 akhil akhil 57 Dec 27 16:34 demo.sh
+
+>>> chmod octal: chmod 640 notes.txt and chmod 600 secret.txt
+-rw-r----- 1 akhil akhil 0 Dec 27 16:34 notes.txt
+-rw------- 1 akhil akhil 0 Dec 27 16:34 secret.txt
+
+>>> chown: chown $USER:$GROUP notes.txt
+-rw-r----- 1 akhil akhil 0 Dec 27 16:34 notes.txt
+(Changing ownership to another user requires root: sudo chown user:group file)
+
+>>> umask effect on newly created files (base 666) and directories (base 777)
+With umask 077:
+drwx------ 2 akhil akhil 40 Dec 27 16:34 dir_077
+-rw------- 1 akhil akhil  0 Dec 27 16:34 under_077.txt
+With umask 022:
+drwxr-xr-x 2 akhil akhil 40 Dec 27 16:34 dir_022
+-rw-r--r-- 1 akhil akhil  0 Dec 27 16:34 under_022.txt
+Restored umask: 0022
+
+---------------------- TASK 2 ------------------------------
+>>> ps (processes in this shell)
+    PID    PPID STAT CMD
+    455     454 Ss+  bash -lc cd /mnt/c/Users/akhil/OS_Projects/OS_Assessment2_Permissions_Processes && ./run_all.sh > /dev/null 2>&1; echo DONE=0
+    729     455 S+   bash ./run_all.sh
+    749     729 S+   bash ./run_all.sh
+    750     729 S+   tee output.txt
+    778     749 S+   bash task2_processes.sh
+    779     778 R+   ps -o pid,ppid,stat,cmd
+    780     778 S+   head -n 10
+
+>>> ps aux (first 6 lines)
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1 16.1  0.1  24584 15792 ?        Ss   16:34   0:00 /sbin/init
+root           2  0.0  0.0   3820  2528 hvc0     Sl+  16:34   0:00 /init
+root           3  0.0  0.0   3680  2224 hvc0     S+   16:34   0:00 init-watcher
+root           7  0.0  0.0   3820  2296 hvc0     Sl+  16:34   0:00 plan9 --control-socket 7 --log-level 4 --server-fd 8 --pipe-fd 10 --log-truncate
+root          47  3.9  0.3  83460 46752 ?        S<s  16:34   0:00 /usr/lib/systemd/systemd-journald
+
+>>> top -b -n 1 (batch mode, first 12 lines)
+top - 16:34:21 up 1 min,  1 user,  load average: 0.38, 0.15, 0.05
+Tasks: 104 total,   1 running, 103 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.0 us,  0.0 sy,  0.0 ni, 99.5 id,  0.5 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :  11672.3 total,  10381.5 free,    778.0 used,    685.8 buff/cache     
+MiB Swap:   3072.0 total,   3072.0 free,      0.0 used.  10894.3 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+      1 root      20   0   24584  15792  11676 S   0.0   0.1   0:00.51 systemd
+      2 root      20   0    3820   2528   2392 S   0.0   0.0   0:00.00 init-sy+
+      3 root      20   0    3680   2224   2120 S   0.0   0.0   0:00.00 init-wa+
+      7 root      20   0    3820   2296   2184 S   0.0   0.0   0:00.00 init
+     47 root      19  -1   83460  46752  45420 S   0.0   0.4   0:00.10 systemd+
+
+>>> Job control demo: enable monitor mode with set -m
+Started 'sleep 20 &' as job %1
+[1]+   785 Running                    sleep 20 &
+
+>>> kill -STOP %1 (pause the job, equivalent to Ctrl-Z)
+[1]+   785 Stopped (signal)           sleep 20
+
+>>> bg %1 (resume the stopped job in background)
+[1]+ sleep 20 &
+[1]+   785 Running                    sleep 20 &
+
+>>> kill %1 (terminate the background job)
+[1]+   785 Terminated                 sleep 20
+
+>>> fg %1 (bring a background job to foreground)
+[1]+   789 Running                    sleep 1 &
+sleep 1
+Foreground job completed
+
+>>> kill -l (signal names, first 20)
+ 1) SIGHUP	 2) SIGINT	 3) SIGQUIT	 4) SIGILL	 5) SIGTRAP
+ 6) SIGABRT	 7) SIGBUS	 8) SIGFPE	 9) SIGKILL	10) SIGUSR1
+11) SIGSEGV	12) SIGUSR2	13) SIGPIPE	14) SIGALRM	15) SIGTERM
+16) SIGSTKFLT	17) SIGCHLD	18) SIGCONT	19) SIGSTOP	20) SIGTSTP
+21) SIGTTIN	22) SIGTTOU	23) SIGURG	24) SIGXCPU	25) SIGXFSZ
+26) SIGVTALRM	27) SIGPROF	28) SIGWINCH	29) SIGIO	30) SIGPWR
+31) SIGSYS	34) SIGRTMIN	35) SIGRTMIN+1	36) SIGRTMIN+2	37) SIGRTMIN+3
+38) SIGRTMIN+4	39) SIGRTMIN+5	40) SIGRTMIN+6	41) SIGRTMIN+7	42) SIGRTMIN+8
+43) SIGRTMIN+9	44) SIGRTMIN+10	45) SIGRTMIN+11	46) SIGRTMIN+12	47) SIGRTMIN+13
+48) SIGRTMIN+14	49) SIGRTMIN+15	50) SIGRTMAX-14	51) SIGRTMAX-13	52) SIGRTMAX-12
+53) SIGRTMAX-11	54) SIGRTMAX-10	55) SIGRTMAX-9	56) SIGRTMAX-8	57) SIGRTMAX-7
+58) SIGRTMAX-6	59) SIGRTMAX-5	60) SIGRTMAX-4	61) SIGRTMAX-3	62) SIGRTMAX-2
+63) SIGRTMAX-1	64) SIGRTMAX	
+
+-------------- SHELL SCRIPT DEMONSTRATION ------------------
+Created sample files in /tmp/os_filemgr.qGMtKy:
+backup.sh
+data.csv
+notes.txt
+report.txt
+server.log
+
+Automated File Manager - Akhil Amalakota
+Target directory: /tmp/os_filemgr.qGMtKy
+
+Moved: backup.sh -> script_files/
+Moved: data.csv -> other_files/
+Moved: notes.txt -> text_files/
+Moved: report.txt -> text_files/
+Moved: server.log -> log_files/
+
+--- Summary ---
+text_files: 2 file(s)
+log_files: 1 file(s)
+script_files: 1 file(s)
+other_files: 1 file(s)
+Total files moved: 5
+
+--- Log contents (read using a while loop) ---
+  Moved: backup.sh -> script_files/
+  Moved: data.csv -> other_files/
+  Moved: notes.txt -> text_files/
+  Moved: report.txt -> text_files/
+  Moved: server.log -> log_files/
+
+Resulting tree:
+/tmp/os_filemgr.qGMtKy
+/tmp/os_filemgr.qGMtKy/file_manager.log
+/tmp/os_filemgr.qGMtKy/log_files
+/tmp/os_filemgr.qGMtKy/log_files/server.log
+/tmp/os_filemgr.qGMtKy/other_files
+/tmp/os_filemgr.qGMtKy/other_files/data.csv
+/tmp/os_filemgr.qGMtKy/script_files
+/tmp/os_filemgr.qGMtKy/script_files/backup.sh
+/tmp/os_filemgr.qGMtKy/text_files
+/tmp/os_filemgr.qGMtKy/text_files/notes.txt
+/tmp/os_filemgr.qGMtKy/text_files/report.txt
